@@ -1,17 +1,27 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { AuthContext } from '../src/context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useSidebar } from '../src/context/SidebarContext';
+import {
+    ChartLine, IndianRupee, LayoutDashboard, LogOut, Menu, Minus,
+    PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, X,
+} from 'lucide-react';
+import IncomeForm from './IncomeForm';
+import ExpenseForm from './ExpenseForm';
 
-interface SidebarProps{
-    setIncomeModalOpen:React.Dispatch<React.SetStateAction<boolean>>;
-    setExpenseModalOpen:React.Dispatch<React.SetStateAction<boolean>>;
-}
+const links = [
+    { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+    { to: '/expenses', label: 'Expenses', Icon: ReceiptText },
+    { to: '/charts', label: 'Charts', Icon: ChartLine },
+];
 
-function Sidebar({setIncomeModalOpen,setExpenseModalOpen}:SidebarProps){
+function Sidebar(){
     const { isCollapsed, toggleSidebar } = useSidebar();
     const auth = useContext(AuthContext);
     const navigate = useNavigate();
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const [incomeModalOpen, setIncomeModalOpen] = useState(false);
+    const [expenseModalOpen, setExpenseModalOpen] = useState(false);
 
     const handleLogout = () => {
         localStorage.removeItem('token');
@@ -19,76 +29,67 @@ function Sidebar({setIncomeModalOpen,setExpenseModalOpen}:SidebarProps){
         navigate('/');
     };
 
+    // Collapsing only applies from md up; the mobile menu always shows labels
+    const label = isCollapsed ? 'md:hidden' : '';
+    const center = isCollapsed ? 'md:justify-center md:px-0' : '';
+
     return(
-        <div className={`fixed left-0 top-0 h-screen bg-zinc-900/50 border-r border-zinc-800 transition-all duration-300 ${isCollapsed ? 'w-20' : 'w-64'}`}>
-            <div className="flex flex-col h-full">
-                {/* Header with Logo and Name */}
-                <div className="p-6 border-b border-zinc-800">
-                    <div className="flex items-center justify-between">
-                        <div className={`flex items-center gap-3 ${isCollapsed ? 'justify-center w-full' : ''}`}>
-                            <svg className="h-8 w-8 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            {!isCollapsed && (
-                                <span className="text-xl font-semibold tracking-tight text-white">Finance Tracker</span>
-                            )}
-                        </div>
-                        <button
-                            onClick={toggleSidebar}
-                            className="text-zinc-400 hover:text-white transition-colors shrink-0"
+        <>
+        <aside className={`sticky top-0 z-40 flex flex-col border-b border-line bg-side md:fixed md:inset-y-0 md:left-0 md:border-b-0 md:border-r ${isCollapsed ? 'md:w-16' : 'md:w-60'}`}>
+            <div className={`flex h-14 items-center justify-between px-4 ${isCollapsed ? 'md:justify-center md:px-0' : ''}`}>
+                <div className={`flex items-center gap-2.5 ${isCollapsed ? 'md:hidden' : ''}`}>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white">
+                        <IndianRupee size={16} strokeWidth={1.75} />
+                    </span>
+                    <span className="text-base font-medium">Finance Tracker</span>
+                </div>
+                <button type="button" onClick={toggleSidebar} className="icon-btn !hidden md:!flex" aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+                    {isCollapsed ? <PanelLeftOpen size={18} strokeWidth={1.5} /> : <PanelLeftClose size={18} strokeWidth={1.5} />}
+                </button>
+                <button type="button" onClick={() => setMobileOpen(!mobileOpen)} className="icon-btn md:!hidden" aria-label="Menu" aria-expanded={mobileOpen}>
+                    {mobileOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
+                </button>
+            </div>
+
+            <div className={`${mobileOpen ? 'flex' : 'hidden'} flex-1 flex-col px-3 pb-3 md:flex`}>
+                <div className="flex flex-col gap-2 pt-2">
+                    <button type="button" className={`btn btn-primary ${center}`} onClick={() => setExpenseModalOpen(true)} title={isCollapsed ? 'Add expense' : undefined}>
+                        <Minus size={16} strokeWidth={1.75} className="shrink-0" />
+                        <span className={label}>Add expense</span>
+                    </button>
+                    <button type="button" className={`btn btn-secondary ${center}`} onClick={() => setIncomeModalOpen(true)} title={isCollapsed ? 'Add income' : undefined}>
+                        <Plus size={16} strokeWidth={1.75} className="shrink-0" />
+                        <span className={label}>Add income</span>
+                    </button>
+                </div>
+
+                <nav className="mt-6 flex flex-col gap-1">
+                    {links.map(({ to, label: text, Icon }) => (
+                        <NavLink
+                            key={to}
+                            to={to}
+                            title={isCollapsed ? text : undefined}
+                            onClick={() => setMobileOpen(false)}
+                            className={({ isActive }) => `flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors duration-150 ${center} ${isActive ? 'bg-raised text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]' : 'text-fg-2 hover:bg-card hover:text-fg'}`}
                         >
-                            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                {isCollapsed ? (
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                ) : (
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                                )}
-                            </svg>
-                        </button>
-                    </div>
-                </div>
+                            <Icon size={18} strokeWidth={1.5} className="shrink-0" />
+                            <span className={label}>{text}</span>
+                        </NavLink>
+                    ))}
+                </nav>
 
-                {/* Buttons */}
-                <div className="flex-1 p-6 flex flex-col gap-3">
-                    <button 
-                        type="button" 
-                        className={`px-4 py-3 bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-semibold rounded-lg hover:from-emerald-500 hover:to-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-zinc-900 transform hover:scale-[1.02] transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-emerald-500/20 flex items-center ${isCollapsed ? 'justify-center' : 'justify-center gap-2'}`}
-                        onClick={()=>setIncomeModalOpen(true)}
-                        title={isCollapsed ? "Add Income" : undefined}
-                    >
-                        <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                        </svg>
-                        {!isCollapsed && <span>Add Income</span>}
-                    </button>
-                    <button 
-                        type="button" 
-                        className={`px-4 py-3 bg-gradient-to-r from-red-600 to-red-500 text-white font-semibold rounded-lg hover:from-red-500 hover:to-red-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-zinc-900 transform hover:scale-[1.02] transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-red-500/20 flex items-center ${isCollapsed ? 'justify-center' : 'justify-center gap-2'}`}
-                        onClick={()=>setExpenseModalOpen(true)}
-                        title={isCollapsed ? "Add Expense" : undefined}
-                    >
-                        <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-                        </svg>
-                        {!isCollapsed && <span>Add Expense</span>}
-                    </button>
-                </div>
-
-                {/* Logout Button at Bottom */}
-                <div className="p-6 border-t border-zinc-800">
-                    <button
-                        onClick={handleLogout}
-                        className={`w-full px-4 py-3 text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-lg transition-colors duration-200 flex items-center ${isCollapsed ? 'justify-center' : 'justify-center gap-2'}`}
-                        title={isCollapsed ? "Log Out" : undefined}
-                    >
-                        <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
-                        {!isCollapsed && <span>Log Out</span>}
+                <div className="mt-6 border-t border-line pt-3 md:mt-auto">
+                    <button type="button" onClick={handleLogout} title={isCollapsed ? 'Log out' : undefined} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-sm text-fg-2 transition-colors duration-150 hover:bg-card hover:text-fg ${center}`}>
+                        <LogOut size={18} strokeWidth={1.5} className="shrink-0" />
+                        <span className={label}>Log out</span>
                     </button>
                 </div>
             </div>
-        </div>
+        </aside>
+
+        {incomeModalOpen && <IncomeForm setIncomeModalOpen={setIncomeModalOpen} />}
+        {expenseModalOpen && <ExpenseForm setExpenseModalOpen={setExpenseModalOpen} />}
+        </>
     )
 }
 

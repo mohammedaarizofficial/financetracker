@@ -29,3 +29,12 @@ export function formatIndianNumber(amount: number): string {
 export function formatCurrency(amount: number): string {
   return `₹${formatIndianNumber(amount)}`;
 }
+
+// One date format across the app: 10 Dec 2026
+export function formatDate(date: Date | string): string {
+  return new Date(date).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}

@@ -2,28 +2,13 @@ import { Loader2 } from "lucide-react";
 
 function Loader(){
     return(
-        <>
-        <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-black text-white">
-
-            <div className="flex flex-col items-center gap-6">
-
-                {/* Spinner */}
-                <Loader2 className="h-12 w-12 animate-spin text-violet-500" />
-
-                {/* Text */}
-                <div className="text-center">
-                <h2 className="text-xl font-semibold tracking-wide">
-                    Initializing Secure Server
-                </h2>
-                <p className="text-sm text-zinc-400 mt-2">
-                    Please wait while we connect to the backend...
-                </p>
-                </div>
-
+        <div className="flex min-h-screen items-center justify-center bg-page p-6" role="status">
+            <div className="flex flex-col items-center text-center">
+                <Loader2 size={24} strokeWidth={1.5} className="animate-spin text-accent-ink" />
+                <h2 className="mt-4 text-[15px] font-medium">Starting the server</h2>
+                <p className="mt-1 text-sm text-fg-2">It sleeps when idle, so the first load can take a moment</p>
             </div>
-
         </div>
-        </>
     )
 }
 

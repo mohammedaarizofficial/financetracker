@@ -1,16 +1,6 @@
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  Legend,
-  ResponsiveContainer
-} from "recharts";
 import { useContext } from "react";
 import {FinanceContext} from '../../frontend/src/context/FinanceContext';
 import { formatCurrency } from '../src/lib/utils';
-
-const COLORS = ["#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#ef4444", "#ec4899"];
 
 function ExpenseByCategoryChart(){
     const finance = useContext(FinanceContext);
@@ -30,56 +20,36 @@ function ExpenseByCategoryChart(){
         return acc;
     }, {} as Record<string, { name: string; value: number }>)
     );
+    const ranked = [...expenseByCategory].sort((a, b) => b.value - a.value);
+    const total = ranked.reduce((sum, c) => sum + c.value, 0);
+
     return(
-        <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 shadow-lg">
-            <h2 className="text-xl font-semibold text-white mb-6 text-center tracking-tight font-futuristic">
-                Expenses by Category
-            </h2>
-            <div style={{ width: "100%", height: 400 }}>
-                <ResponsiveContainer>
-                    <PieChart>
-                        <Pie
-                            data={expenseByCategory}
-                            dataKey="value"
-                            nameKey="name"
-                            outerRadius={120}
-                            innerRadius={60}
-                            paddingAngle={3}
-                            label={({ name, percent }) => `${name}: ${((percent??0) * 100).toFixed(0)}%`}
-                            labelLine={false}
-                        >
-                            {expenseByCategory.map((_, index) => (
-                                <Cell key={index} fill={COLORS[index % COLORS.length]} />
-                            ))}
-                        </Pie>
-                        <Tooltip 
-                            contentStyle={{
-                                backgroundColor: '#fafafa',
-                                border: '1px solid #3f3f46',
-                                borderRadius: '0.5rem',
-                                color: '#18181b',
-                                fontWeight: '600'
-                            }}
-                            itemStyle={{
-                                color: '#18181b'
-                            }}
-                            labelStyle={{
-                                color: '#18181b',
-                                fontWeight: '700'
-                            }}
-                            formatter={(value: number | undefined) => [
-                                formatCurrency(value ?? 0),
-                                ""
-                            ]}
-                        />
-                        <Legend 
-                            iconType="circle" 
-                            iconSize={8}
-                            wrapperStyle={{ color: '#fafafa', fontSize: '12px' }}
-                        />
-                    </PieChart>
-                </ResponsiveContainer>
-            </div>
+        <div className="panel min-w-0 p-5">
+            <h2 className="panel-title">Expenses by category</h2>
+            <p className="mt-0.5 text-[13px] leading-5 text-fg-3">Share of all spending</p>
+            {ranked.length === 0 ? (
+                <p className="flex min-h-[240px] items-center justify-center text-sm text-fg-3">No expenses yet</p>
+            ) : (
+                <ul className="mt-6 space-y-5">
+                    {ranked.map((c, index) => {
+                        const share = total > 0 ? (c.value / total) * 100 : 0;
+                        return (
+                            <li key={c.name}>
+                                <div className="flex items-baseline justify-between gap-3 text-sm">
+                                    <span className="min-w-0 truncate text-fg">{c.name}</span>
+                                    <span className="shrink-0 font-mono text-xs tabular-nums text-fg-2">
+                                        {formatCurrency(c.value)}
+                                        <span className="ml-2 inline-block w-9 text-right text-fg-3">{share.toFixed(0)}%</span>
+                                    </span>
+                                </div>
+                                <div className="mt-2 h-1 overflow-hidden rounded-full bg-raised">
+                                    <div className={`h-full rounded-full ${index === 0 ? 'bg-accent-ink' : 'bg-[#5c5c62]'}`} style={{ width: `${share}%` }} />
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
         </div>
     )
 }

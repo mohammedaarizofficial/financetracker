@@ -1,6 +1,6 @@
 import DeleteTransaction from './DeleteTransaction';
 import UpdateTransaction from './UpdateTransaction';
-import { formatCurrency } from '../src/lib/utils';
+import { formatCurrency, formatDate } from '../src/lib/utils';
 
 interface Transaction {
   id: string;
@@ -26,63 +26,36 @@ function TransactionList({ transactions,setSelectedId, setIsModalOpen,setTransac
   );
 
   return (
-    <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 shadow-lg mt-6">
-      <h2 className="text-xl font-semibold text-white mb-6 tracking-tight font-futuristic">
-        Recent Transactions
-      </h2>
+    <div className="panel">
+      <h2 className="panel-title border-b border-line px-5 py-4">Recent transactions</h2>
 
-      <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
+      {sorted.length === 0 && (
+        <p className="px-5 py-12 text-center text-sm text-fg-3">No transactions yet</p>
+      )}
+
+      <div className="max-h-[480px] divide-y divide-line overflow-y-auto">
         {sorted.map((t) => (
           <div
             key={t.id}
-            className="flex items-center justify-between py-4 px-4 rounded-lg border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors duration-200 last:border-0"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-5 pb-1 transition-colors duration-150 hover:bg-raised/40 sm:grid-cols-[104px_minmax(0,1fr)_auto_auto] sm:gap-x-4 sm:pb-0"
           >
-            {/* LEFT SECTION */}
-            <div className="flex items-center gap-4">
-              <div
-                className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 ${
-                  t.type === "income"
-                    ? "bg-emerald-500/10"
-                    : "bg-red-500/10"
-                }`}
-              >
-                {t.type === "income" ? (
-                  <svg className="h-5 w-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                  </svg>
-                ) : (
-                  <svg className="h-5 w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17l5-5m0 0l-5-5m5 5H6" />
-                  </svg>
-                )}
-              </div>
+            <span className="hidden self-stretch border-r border-line font-mono text-xs text-fg-3 sm:flex sm:items-center">
+              {formatDate(t.date)}
+            </span>
 
-              <div>
-                <div className="font-medium text-white text-sm">
-                  {t.description}
-                </div>
-                <div className="text-xs text-zinc-400 mt-0.5">
-                  {t.category} · {new Date(t.date).toLocaleDateString()}
-                </div>
+            <div className="min-w-0 py-3">
+              <div className="truncate text-sm text-fg">{t.description}</div>
+              <div className="text-xs leading-4 text-fg-3">
+                {t.category}<span className="sm:hidden"> · {formatDate(t.date)}</span>
               </div>
             </div>
 
-            {/* RIGHT SECTION */}
-            <div className="flex items-center gap-3">
-              <span
-                className={`font-semibold text-sm font-futuristic ${
-                  t.type === "income"
-                    ? "text-emerald-500"
-                    : "text-red-500"
-                }`}
-              >
-                {t.type === "income" ? "+" : "-"}{formatCurrency(t.amount)}
-              </span>
+            <span className={`text-right font-mono text-[13px] tabular-nums ${t.type === "income" ? "text-positive" : "text-negative"}`}>
+              {t.type === "income" ? "+" : "−"}{formatCurrency(t.amount)}
+            </span>
 
-              {/* UPDATE BUTTON */}
+            <div className="col-span-2 flex items-center justify-end gap-0.5 sm:col-span-1">
               <UpdateTransaction id={t.id} type={t.type} setIsModalOpen={setIsModalOpen} setSelectedId={setSelectedId} setTransactionType={setTransactionType}/>
-
-              {/* DELETE BUTTON */}
               <DeleteTransaction id={t.id} type={t.type}/>
             </div>
           </div>

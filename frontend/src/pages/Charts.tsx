@@ -3,6 +3,7 @@ import {  useContext } from "react";
 import { FinanceContext } from "../context/FinanceContext";
 import ExpenseByCategoryChart from "../../components/ExpenseByCategoryChart";
 import { useSidebar } from "../context/SidebarContext";
+import Sidebar from "../../components/Sidebar";
 
 
 function Charts(){
@@ -14,17 +15,18 @@ function Charts(){
     console.log(totalExpense, totalIncome);
     const { isCollapsed } = useSidebar();
     return(
-        <>
-        <div className={`min-h-screen bg-zinc-950 p-8 transition-all duration-300 ${isCollapsed ? 'ml-20' : 'ml-64'}`}>
-            <div className="max-w-7xl mx-auto">
-                <h1 className="text-3xl font-bold text-white mb-8 tracking-tight font-futuristic">Charts & Analytics</h1>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <DashboardChart />
-                    <ExpenseByCategoryChart />
+        <div className="min-h-screen bg-page">
+            <Sidebar />
+            <main className={`p-4 md:p-8 ${isCollapsed ? 'md:ml-16' : 'md:ml-60'}`}>
+                <div className="enter mx-auto max-w-[1440px]">
+                    <h1 className="mb-8 text-[28px] font-medium leading-8">Charts</h1>
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                        <DashboardChart />
+                        <ExpenseByCategoryChart />
+                    </div>
                 </div>
-            </div>
+            </main>
         </div>
-        </>
     )
 }
 

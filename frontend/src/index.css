@@ -1,117 +1,103 @@
-@import url('https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,600,700,800,900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  
-  --card: 240 10% 6%;
-  --card-foreground: 0 0% 98%;
-  
-  --popover: 240 10% 6%;
-  --popover-foreground: 0 0% 98%;
-  
-  --primary: 263 70% 50%;
-  --primary-foreground: 0 0% 98%;
-  
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
-  
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 263 70% 50%;
-  
-  --radius: 0.75rem;
-}
-
-* {
-  border-color: hsl(var(--border));
-  box-sizing: border-box;
-}
-
-body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
-  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-feature-settings: "rlig" 1, "calt" 1;
-  margin: 0;
-  padding: 0;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-weight: 700;
-}
-
-html {
-  color-scheme: dark;
-}
-
-/* Animated gradient background for login */
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
+@layer base {
+  html {
+    color-scheme: dark;
   }
-  50% {
-    background-position: 100% 50%;
+
+  * {
+    border-color: rgb(237 237 237 / 0.08);
   }
-  100% {
-    background-position: 0% 50%;
+
+  body {
+    @apply m-0 bg-page font-sans text-fg antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid #4fb3a9;
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #141415;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #232325;
+    border-radius: 4px;
   }
 }
 
-.gradient-bg {
-  background: linear-gradient(-45deg, #1e1b4b, #312e81, #1e1b4b, #0f172a);
-  background-size: 400% 400%;
-  animation: gradient-shift 15s ease infinite;
+@layer components {
+  .panel {
+    @apply rounded-[14px] border border-line bg-card;
+  }
+
+  .panel-title {
+    @apply text-[15px] font-medium leading-5 text-fg;
+  }
+
+  .btn {
+    @apply flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[color,background-color,transform] duration-150 active:scale-[0.98];
+  }
+
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-hover;
+  }
+
+  .btn-secondary {
+    @apply border border-line bg-raised text-fg hover:bg-[#2b2b2e];
+  }
+
+  .icon-btn {
+    @apply flex h-9 w-9 items-center justify-center rounded-lg text-fg-3 transition-colors duration-150 hover:bg-raised hover:text-fg;
+  }
+
+  .field-label {
+    @apply mb-2 block text-[13px] font-medium leading-5 text-fg-2;
+  }
+
+  .input {
+    @apply h-10 w-full rounded-lg border border-line bg-raised px-3 text-sm text-fg placeholder:text-fg-3 transition-colors duration-150 focus:border-accent-ink focus:outline-none;
+  }
+
+  .modal-wrap {
+    @apply fixed inset-0 z-[100] flex items-center justify-center p-4;
+  }
+
+  .modal-scrim {
+    @apply absolute inset-0 bg-black/60;
+  }
+
+  .modal {
+    @apply relative mx-auto w-full max-w-md rounded-2xl border border-line bg-card;
+  }
+
+  .modal-head {
+    @apply flex items-center justify-between border-b border-line py-3 pl-6 pr-4;
+  }
+
+  .enter {
+    animation: enter 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
 }
 
-/* Glassmorphism effect */
-.glass {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
-/* Smooth transitions */
-* {
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: hsl(var(--background));
-}
-
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
-}
-
-/* Font classes */
-.font-futuristic {
-  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-weight: 700;
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
 }

@@ -1,4 +1,4 @@
-import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Legend } from "recharts";
+import { ComposedChart, Area, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { useContext } from "react";
 import { FinanceContext } from "../src/context/FinanceContext";
 import { formatCurrency } from "../src/lib/utils";
@@ -49,79 +49,58 @@ function DashboardChart() {
     };
   });
 
+  const mono = { fill: '#8b8b91', fontSize: 11, fontFamily: '"IBM Plex Mono", monospace' };
+
   return (
-    <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 shadow-lg">
-      <h2 className="text-xl font-semibold text-white mb-6 text-center tracking-tight font-futuristic">Income vs Expense</h2>
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 40 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#3f3f46" />
-          <XAxis 
-            dataKey="date" 
-            stroke="#a1a1aa"
-            tick={{ fill: '#a1a1aa', fontSize: 11 }}
-            axisLine={false}
-            tickLine={false}
-            angle={-45}
-            textAnchor="end"
-            height={60}
-          />
-          <YAxis 
-            stroke="#a1a1aa"
-            tick={{ fill: '#a1a1aa', fontSize: 12 }}
-            axisLine={false}
-            tickLine={false}
-            tickFormatter={(value) => {
-              if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
-              if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
-              if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
-              return `₹${value}`;
-            }}
-          />
-          <Tooltip 
-            contentStyle={{
-              backgroundColor: '#fafafa',
-              border: '1px solid #3f3f46',
-              borderRadius: '0.5rem',
-              color: '#18181b',
-              fontWeight: '600'
-            }}
-            itemStyle={{
-              color: '#18181b'
-            }}
-            labelStyle={{
-              color: '#18181b',
-              fontWeight: '700'
-            }}
-            formatter={(value: number | undefined) => [
-              formatCurrency(value ?? 0),
-              ""
-            ]}
-          />
-          <Legend 
-            iconType="circle" 
-            iconSize={8}
-            wrapperStyle={{ color: '#fafafa', fontSize: '12px' }}
-          />
-          <Line 
-            type="monotone" 
-            dataKey="Income" 
-            stroke="#8b5cf6" 
-            strokeWidth={3}
-            dot={{ fill: '#8b5cf6', r: 4 }}
-            activeDot={{ r: 6 }}
-            name="Income"
-          />
-          <Line 
-            type="monotone" 
-            dataKey="Expense" 
-            stroke="#ef4444" 
-            strokeWidth={3}
-            dot={{ fill: '#ef4444', r: 4 }}
-            activeDot={{ r: 6 }}
-            name="Expense"
-          />
-        </LineChart>
-      </ResponsiveContainer>
+    <div className="panel flex min-w-0 flex-col p-5 lg:col-span-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 className="panel-title">Income vs expenses</h2>
+          <p className="mt-0.5 text-[13px] leading-5 text-fg-3">Running totals</p>
+        </div>
+        <div className="flex gap-4 text-xs text-fg-2">
+          <span className="flex items-center gap-2"><i className="h-0.5 w-4 rounded-full bg-accent-ink" />Income</span>
+          <span className="flex items-center gap-2"><i className="h-0.5 w-4 rounded-full bg-fg-3" />Expenses</span>
+        </div>
+      </div>
+      {data.length === 0 ? (
+        <p className="flex min-h-[240px] flex-1 items-center justify-center text-sm text-fg-3">No transactions yet</p>
+      ) : (
+        <div className="mt-6">
+          <ResponsiveContainer width="100%" height={300}>
+            <ComposedChart data={data} margin={{ top: 4, right: 24, left: 0, bottom: 0 }}>
+              <CartesianGrid vertical={false} stroke="rgb(237 237 237 / 0.06)" />
+              <XAxis dataKey="date" tick={mono} axisLine={false} tickLine={false} tickMargin={12} minTickGap={24} />
+              <YAxis
+                width={52}
+                tick={mono}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(value) => {
+                  if (value >= 10000000) return `₹${+(value / 10000000).toFixed(1)}Cr`;
+                  if (value >= 100000) return `₹${+(value / 100000).toFixed(1)}L`;
+                  if (value >= 1000) return `₹${+(value / 1000).toFixed(1)}K`;
+                  return `₹${value}`;
+                }}
+              />
+              <Tooltip
+                cursor={{ stroke: 'rgb(237 237 237 / 0.16)' }}
+                contentStyle={{
+                  backgroundColor: '#232325',
+                  border: '1px solid rgb(237 237 237 / 0.08)',
+                  borderRadius: 8,
+                  fontSize: 12,
+                }}
+                itemStyle={{ color: '#ededed', fontFamily: '"IBM Plex Mono", monospace' }}
+                labelStyle={{ color: '#a1a1a6', marginBottom: 4 }}
+                formatter={(value, name) => [formatCurrency(Number(value ?? 0)), name]}
+              />
+              <Area type="monotone" dataKey="Income" stroke="#4fb3a9" strokeWidth={2} fill="#4fb3a9" fillOpacity={0.08} dot={false} activeDot={{ r: 4, strokeWidth: 0 }} isAnimationActive={false} />
+              <Line type="monotone" dataKey="Expense" name="Expenses" stroke="#8b8b91" strokeWidth={1.5} dot={false} activeDot={{ r: 4, strokeWidth: 0 }} isAnimationActive={false} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 }

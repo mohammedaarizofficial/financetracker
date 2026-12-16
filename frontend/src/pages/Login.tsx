@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import {useContext} from 'react';
+import { IndianRupee } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 interface LoginProps{
     Username:string,
@@ -40,66 +41,61 @@ function Login({Username,Password,setUsername, setPassword}:LoginProps){
     }
 
     return(
-        <div className="gradient-bg min-h-screen flex items-center justify-center p-4">
-            <div className="glass rounded-2xl shadow-2xl p-8 w-full max-w-md">
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Welcome Back</h1>
-                    <p className="text-zinc-400 text-sm">Sign in to your Finance Tracker</p>
+        <div className="flex min-h-screen items-center justify-center bg-page p-4">
+            <div className="enter w-full max-w-sm">
+                <div className="mb-8 flex items-center gap-2.5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white">
+                        <IndianRupee size={16} strokeWidth={1.75} />
+                    </span>
+                    <span className="text-base font-medium">Finance Tracker</span>
                 </div>
 
-                {/* Demo Credentials */}
-                <div className="mb-6 p-4 bg-zinc-800/50 border border-zinc-700 rounded-lg">
-                    <p className="text-xs text-zinc-400 mb-2 font-semibold uppercase tracking-wide">Demo Credentials</p>
-                    <div className="space-y-1 text-sm">
-                        <div className="flex items-center justify-between">
-                            <span className="text-zinc-400">Username:</span>
-                            <span className="text-white font-mono font-semibold">user</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <span className="text-zinc-400">Password:</span>
-                            <span className="text-white font-mono font-semibold">user123</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <h1 className="text-[28px] font-medium leading-8">Sign in</h1>
+                <p className="mt-2 text-sm leading-5 text-fg-2">See what came in, what went out and what's left</p>
+
+                <form onSubmit={handleSubmit} className="mt-8 space-y-4">
                     <div>
-                        <label htmlFor="username" className="block text-sm font-medium text-zinc-300 mb-2">
-                            Username
-                        </label>
-                        <input 
-                            type="text" 
+                        <label htmlFor="username" className="field-label">Username</label>
+                        <input
+                            type="text"
                             id="username"
-                            className="w-full px-4 py-3 bg-zinc-800/50 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                            placeholder="Enter your username"
-                            value={Username} 
-                            onChange={(e)=>setUsername(e.target.value)} 
+                            className="input"
+                            value={Username}
+                            onChange={(e)=>setUsername(e.target.value)}
                             required
                         />
                     </div>
-                    
+
                     <div>
-                        <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-2">
-                            Password
-                        </label>
-                        <input 
-                            type="password" 
+                        <label htmlFor="password" className="field-label">Password</label>
+                        <input
+                            type="password"
                             id="password"
-                            className="w-full px-4 py-3 bg-zinc-800/50 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                            placeholder="Enter your password"
-                            value={Password} 
-                            onChange={(e)=>setPassword(e.target.value)} 
+                            className="input"
+                            value={Password}
+                            onChange={(e)=>setPassword(e.target.value)}
                             required
                         />
                     </div>
-                    
-                    <button 
-                        type="submit"
-                        className="w-full py-3 px-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold rounded-lg hover:from-violet-500 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-zinc-900 transform hover:scale-[1.02] transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-indigo-500/20"
-                    >
-                        Sign In
+
+                    <button type="submit" className="btn btn-primary !h-10 w-full">
+                        Sign in
                     </button>
                 </form>
+
+                <div className="panel mt-6 p-4">
+                    <p className="text-xs leading-4 text-fg-3">Demo account</p>
+                    <dl className="mt-3 space-y-1 text-[13px] leading-5">
+                        <div className="flex justify-between border-b border-line pb-2">
+                            <dt className="text-fg-2">Username</dt>
+                            <dd className="font-mono text-fg">user</dd>
+                        </div>
+                        <div className="flex justify-between pt-1">
+                            <dt className="text-fg-2">Password</dt>
+                            <dd className="font-mono text-fg">user123</dd>
+                        </div>
+                    </dl>
+                </div>
             </div>
         </div>
     )

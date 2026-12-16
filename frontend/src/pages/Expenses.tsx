@@ -1,7 +1,9 @@
+import { X } from 'lucide-react';
 
-import { useState,useContext } from "react";
+import { useState,useContext,useEffect } from "react";
+import Sidebar from "../../components/Sidebar";
 import { FinanceContext } from "../context/FinanceContext.tsx";
-import { formatCurrency } from "../lib/utils";
+import { formatCurrency, formatDate } from "../lib/utils";
 import { useSidebar } from "../context/SidebarContext";
 
 function Expenses(){
@@ -17,7 +19,12 @@ function Expenses(){
 
     console.log(setSelectedId);
 
-    finance?.fetchFinancialData();
+    useEffect(() => {
+        finance?.fetchFinancialData();
+        // Fetch once on mount. Calling this during render loops forever,
+        // because the fetch updates the context and re-renders this page.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleUpdate = async (e: React.FormEvent) => {
         e.preventDefault();   // ✅ THIS is where preventDefault goes
@@ -54,88 +61,87 @@ function Expenses(){
     const { isCollapsed } = useSidebar();
     return(
         <>
-        <div className={`min-h-screen bg-zinc-950 p-8 transition-all duration-300 ${isCollapsed ? 'ml-20' : 'ml-64'}`}>
-            <div className="max-w-7xl mx-auto">
-                <h1 className="text-3xl font-bold text-white mb-8 tracking-tight font-futuristic">Expenses</h1>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    {expense.map((details,index)=>(
-                        <div 
-                            className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 shadow-lg hover:shadow-xl hover:border-zinc-700 transition-all duration-300" 
-                            key={index}
-                        >
-                            <div className="space-y-3">
-                                <div>
-                                    <p className="text-sm text-zinc-400 mb-1">Amount</p>
-                                    <p className="text-xl font-bold text-red-500 font-futuristic">{formatCurrency(details.amount)}</p>
-                                </div>
-                                <div>
-                                    <p className="text-sm text-zinc-400 mb-1">Category</p>
-                                    <p className="text-lg font-semibold text-white">{details.category}</p>
-                                </div>
-                                <div>
-                                    <p className="text-sm text-zinc-400 mb-1">Date</p>
-                                    <p className="text-sm text-zinc-300">{new Date(details.date).toLocaleDateString()}</p>
-                                </div>
-                            </div>
+        <div className="min-h-screen bg-page">
+            <Sidebar />
+            <main className={`p-4 md:p-8 ${isCollapsed ? 'md:ml-16' : 'md:ml-60'}`}>
+                <div className="enter mx-auto max-w-[1440px]">
+                    <h1 className="mb-8 text-[28px] font-medium leading-8">Expenses</h1>
+
+                    <div className="panel">
+                        <div className="grid grid-cols-[88px_minmax(0,1fr)_auto] gap-x-3 border-b border-line px-4 py-3 text-xs text-fg-3 sm:grid-cols-[104px_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-5">
+                            <span>Date</span>
+                            <span>Category</span>
+                            <span className="text-right">Amount</span>
                         </div>
-                    ))}
-                </div>
-                
-                <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 shadow-lg">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold text-white font-futuristic">Total Expenses</h2>
-                        <p className="text-3xl font-bold text-red-500 font-futuristic">{formatCurrency(totalExpense)}</p>
+
+                        {expense.length === 0 && (
+                            <p className="px-5 py-12 text-center text-sm text-fg-3">
+                                {finance?.loading ? 'Loading expenses' : 'No expenses yet'}
+                            </p>
+                        )}
+
+                        <div className="divide-y divide-line">
+                            {expense.map((details,index)=>(
+                                <div key={index} className="grid min-h-11 grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:grid-cols-[104px_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-5">
+                                    <span className="flex items-center self-stretch border-r border-line font-mono text-[11px] text-fg-3 sm:text-xs">{formatDate(details.date)}</span>
+                                    <span className="truncate text-sm text-fg">{details.category}</span>
+                                    <span className="text-right font-mono text-[13px] tabular-nums text-fg">{formatCurrency(details.amount)}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-line px-4 py-5 sm:px-5">
+                            <h2 className="text-sm text-fg-2">Total expenses</h2>
+                            <p className="font-mono text-2xl font-medium tabular-nums">{formatCurrency(totalExpense)}</p>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </main>
         </div>
-        
+
         {isModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                <div className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl w-full max-w-md">
-                    <div className="flex items-center justify-between p-6 border-b border-zinc-800">
-                        <h3 className="text-xl font-semibold text-white">Update Expense</h3>
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+                <div className="modal">
+                    <div className="modal-head">
+                        <h3 className="text-[15px] font-medium">Edit expense</h3>
                         <button
                             type="button"
-                            className="text-zinc-400 hover:text-white transition-colors"
+                            className="icon-btn" aria-label="Close"
                             onClick={() => setIsModalOpen(false)}
                         >
-                            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
+                            <X size={18} strokeWidth={1.5} />
                         </button>
                     </div>
 
                     <div className="p-6">
                         <form onSubmit={handleUpdate} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-zinc-300 mb-2">Category</label>
+                                <label className="field-label">Category</label>
                                 <input
                                     type="text"
-                                    className="w-full px-4 py-3 bg-zinc-800/50 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
-                                    placeholder="Category"
+                                    className="input"
+                                    placeholder="Rent"
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value)}
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-zinc-300 mb-2">Amount</label>
+                                <label className="field-label">Amount</label>
                                 <input
                                     type="number"
-                                    className="w-full px-4 py-3 bg-zinc-800/50 border border-zinc-700 rounded-lg text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
-                                    placeholder="Amount"
+                                    className="input"
+                                    placeholder="0.00"
                                     value={amount}
                                     onChange={(e) => setAmount(e.target.value)}
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-zinc-300 mb-2">Date</label>
+                                <label className="field-label">Date</label>
                                 <input
                                     type="date"
-                                    className="w-full px-4 py-3 bg-zinc-800/50 border border-zinc-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
+                                    className="input"
                                     value={date}
                                     onChange={(e) => setDate(e.target.value)}
                                 />
@@ -143,9 +149,9 @@ function Expenses(){
                             
                             <button
                                 type="submit"
-                                className="w-full py-3 px-4 bg-gradient-to-r from-red-600 to-red-500 text-white font-semibold rounded-lg hover:from-red-500 hover:to-red-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-zinc-900 transform hover:scale-[1.02] transition-all duration-200 shadow-lg hover:shadow-xl"
+                                className="btn btn-primary !h-10 w-full"
                             >
-                                Update
+                                Save changes
                             </button>
                         </form>
                     </div>
