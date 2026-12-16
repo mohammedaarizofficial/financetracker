@@ -1,7 +1,20 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import Logo from './Logo';
 
+// Only appears if loading is slow (a cold start), so a warm server never flashes it.
+const SHOW_AFTER_MS = 2500;
+
 function Loader() {
+    const [show, setShow] = useState<boolean>(false);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setShow(true), SHOW_AFTER_MS);
+        return () => clearTimeout(timer);
+    }, []);
+
+    if (!show) return null;
+
     return (
         <motion.div
             className="fixed inset-0 z-[200] flex flex-col justify-between bg-ink p-8 text-bone sm:p-12"

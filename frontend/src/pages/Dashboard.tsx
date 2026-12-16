@@ -8,7 +8,7 @@ import CategoryBars from '../../components/CategoryBars.tsx';
 import TransactionList from '../../components/TransactionList.tsx';
 import EditTransactionModal from '../../components/EditTransactionModal.tsx';
 import type { EditableTransaction } from '../../components/EditTransactionModal.tsx';
-import Money from '../../components/Money.tsx';
+import RollingMoney from '../../components/RollingMoney.tsx';
 import Reveal from '../../components/Reveal.tsx';
 import SectionHead from '../../components/SectionHead.tsx';
 import Loader from '../../components/Loader.tsx';
@@ -18,8 +18,13 @@ type userData = {
     username: string;
 };
 
+// Survives tab switches, so returning to the dashboard does not show the loader again.
+let cachedUser: { token: string; data: userData } | null = null;
+
 function Dashboard() {
-    const [data, setData] = useState<userData | null>(null);
+    const [data, setData] = useState<userData | null>(() =>
+        cachedUser && cachedUser.token === localStorage.getItem('token') ? cachedUser.data : null
+    );
     const auth = useContext(AuthContext);
     const finance = useContext(FinanceContext);
     const income = Array.isArray(finance?.incomes) ? finance.incomes : [];
@@ -30,7 +35,7 @@ function Dashboard() {
     const totalIncome = income.reduce((sum, income) => sum + income.amount, 0);
     const totalExpense = expense.reduce((sum, expense) => sum + expense.amount, 0);
     const balance = totalIncome - totalExpense;
-    const [loading, setLoading] = useState<boolean>(true);
+    const [loading, setLoading] = useState<boolean>(() => !data);
     const API_URL = import.meta.env.VITE_API_URL;
 
     // Share of the money that came in which has gone back out.
@@ -101,16 +106,14 @@ function Dashboard() {
 
                 const credentials = await response.json();
                 setData(credentials);
+                if (response.ok) cachedUser = { token, data: credentials };
 
                 // Fetch finance data from context
                 await finance?.fetchFinancialData();
             } catch (err) {
                 console.log(err);
             } finally {
-                // Give small delay to avoid flash
-                setTimeout(() => {
-                    setLoading(false);
-                }, 800);
+                setLoading(false);
             }
         };
 
@@ -146,7 +149,7 @@ function Dashboard() {
                     </motion.h1>
 
                     <p className="label mt-10">Balance</p>
-                    <Money
+                    <RollingMoney entries={income.length + expense.length}
                         value={balance}
                         className={`block font-display text-[clamp(3.5rem,11vw,9.5rem)] font-extrabold leading-[0.9] tracking-tighter ${
                             balance < 0 ? 'text-expense' : ''
@@ -183,7 +186,7 @@ function Dashboard() {
                         transition={{ delay: 0.3, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <p className="label">Money in</p>
-                        <Money value={totalIncome} className="mt-2 block font-display text-4xl font-extrabold tracking-tighter text-income sm:text-5xl" />
+                        <RollingMoney entries={income.length + expense.length} value={totalIncome} className="mt-2 block font-display text-4xl font-extrabold tracking-tighter text-income sm:text-5xl" />
                         <p className="mono mt-2 text-xs text-mute">
                             {income.length} {income.length === 1 ? 'entry' : 'entries'}
                         </p>
@@ -195,7 +198,7 @@ function Dashboard() {
                         transition={{ delay: 0.42, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <p className="label">Money out</p>
-                        <Money value={totalExpense} className="mt-2 block font-display text-4xl font-extrabold tracking-tighter text-expense sm:text-5xl" />
+                        <RollingMoney entries={income.length + expense.length} value={totalExpense} className="mt-2 block font-display text-4xl font-extrabold tracking-tighter text-expense sm:text-5xl" />
                         <p className="mono mt-2 text-xs text-mute">
                             {expense.length} {expense.length === 1 ? 'entry' : 'entries'}
                         </p>

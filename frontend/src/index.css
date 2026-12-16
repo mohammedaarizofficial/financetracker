@@ -2,9 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The text fonts have no slashed zero, so these are their own zero glyph with a slash drawn in. */
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  src: url('./assets/fonts/bricolage-zero.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0030;
+}
+
+@font-face {
+  font-family: 'Hanken Grotesk Variable';
+  src: url('./assets/fonts/hanken-zero.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030;
+}
+
 @layer base {
   html {
+    font-variant-numeric: tabular-nums slashed-zero;
     color-scheme: light;
+    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -19,6 +38,11 @@
 
   .lenis.lenis-stopped {
     overflow: hidden;
+  }
+
+  /* The scrollbar space is already reserved, so dialogs must not compensate for it again. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
   }
 
   body {

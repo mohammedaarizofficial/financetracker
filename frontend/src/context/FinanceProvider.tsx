@@ -1,5 +1,5 @@
 import { FinanceContext } from "./FinanceContext";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import type { ExpenseType } from "../../types/expense";
 import type { IncomeType } from "../../types/income";
@@ -12,6 +12,9 @@ export function FinanceProvider({
   const [incomes, setIncomes] = useState<IncomeType[]>([]);
   const [expenses, setExpenses] = useState<ExpenseType[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  // Token whose data has already loaded. Later fetches for it run in the background.
+  const loadedToken = useRef<string | null>(null);
 
   const API_URL = import.meta.env.VITE_API_URL;
 
@@ -79,7 +82,9 @@ export function FinanceProvider({
 
     try {
 
-      setLoading(true);
+      if (loadedToken.current !== token) {
+        setLoading(true);
+      }
 
       // FETCH BOTH IN PARALLEL
       const [incomeRes, expenseRes] = await Promise.all([
@@ -124,6 +129,8 @@ export function FinanceProvider({
       const incomeData = await incomeRes.json();
       const expenseData = await expenseRes.json();
 
+      loadedToken.current = token;
+
       // SAFETY CHECKS
       setIncomes(
         Array.isArray(incomeData)
@@ -144,9 +151,11 @@ export function FinanceProvider({
         err
       );
 
-      // PREVENT CRASHES
-      setIncomes([]);
-      setExpenses([]);
+      // Keep what is on screen if only a background refresh failed
+      if (loadedToken.current !== token) {
+        setIncomes([]);
+        setExpenses([]);
+      }
 
     } finally {
 
