@@ -1,95 +1,83 @@
+import { AnimatePresence, motion } from 'motion/react';
 import DeleteTransaction from './DeleteTransaction';
 import UpdateTransaction from './UpdateTransaction';
+import type { EditableTransaction } from './EditTransactionModal';
 import { formatCurrency } from '../src/lib/utils';
 
 interface Transaction {
-  id: string;
-  type: "income" | "expense";
-  description: string;
-  category: string;
-  amount: number;
-  date: Date;
+    id: string;
+    type: 'income' | 'expense';
+    description: string;
+    category: string;
+    amount: number;
+    date: Date;
 }
 
 interface TransactionListProps {
-  transactions: Transaction[],
-  setSelectedId:React.Dispatch<React.SetStateAction<string>>,
-  setIsModalOpen:React.Dispatch<React.SetStateAction<boolean>>;
-  setTransactionType:React.Dispatch<React.SetStateAction<string>>;
+    transactions: Transaction[];
+    onEdit: (transaction: EditableTransaction) => void;
 }
 
-function TransactionList({ transactions,setSelectedId, setIsModalOpen,setTransactionType }: TransactionListProps) {
-  
-  const sorted = [...transactions].sort(
-    (a, b) =>
-      new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
+function shortDate(value: Date | string): string {
+    return new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' });
+}
 
-  return (
-    <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 shadow-lg mt-6">
-      <h2 className="text-xl font-semibold text-white mb-6 tracking-tight font-futuristic">
-        Recent Transactions
-      </h2>
+function TransactionList({ transactions, onEdit }: TransactionListProps) {
+    const sorted = [...transactions].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-      <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
-        {sorted.map((t) => (
-          <div
-            key={t.id}
-            className="flex items-center justify-between py-4 px-4 rounded-lg border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors duration-200 last:border-0"
-          >
-            {/* LEFT SECTION */}
-            <div className="flex items-center gap-4">
-              <div
-                className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 ${
-                  t.type === "income"
-                    ? "bg-emerald-500/10"
-                    : "bg-red-500/10"
-                }`}
-              >
-                {t.type === "income" ? (
-                  <svg className="h-5 w-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                  </svg>
-                ) : (
-                  <svg className="h-5 w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17l5-5m0 0l-5-5m5 5H6" />
-                  </svg>
-                )}
-              </div>
-
-              <div>
-                <div className="font-medium text-white text-sm">
-                  {t.description}
-                </div>
-                <div className="text-xs text-zinc-400 mt-0.5">
-                  {t.category} · {new Date(t.date).toLocaleDateString()}
-                </div>
-              </div>
+    if (sorted.length === 0) {
+        return (
+            <div className="border-t-[1.5px] border-ink py-16">
+                <p className="font-display text-4xl font-extrabold tracking-tighter">Nothing written down yet.</p>
+                <p className="mt-3 max-w-sm text-mute">Use “+ Income” or “− Expense” at the top to make the first entry.</p>
             </div>
+        );
+    }
 
-            {/* RIGHT SECTION */}
-            <div className="flex items-center gap-3">
-              <span
-                className={`font-semibold text-sm font-futuristic ${
-                  t.type === "income"
-                    ? "text-emerald-500"
-                    : "text-red-500"
-                }`}
-              >
-                {t.type === "income" ? "+" : "-"}{formatCurrency(t.amount)}
-              </span>
+    return (
+        <ul className="max-h-[560px] overflow-y-auto border-t-[1.5px] border-ink pr-1" data-lenis-prevent>
+            <AnimatePresence initial={false}>
+                {sorted.map((t) => (
+                    <motion.li
+                        key={`${t.type}-${t.id}`}
+                        layout="position"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, x: 24 }}
+                        transition={{ duration: 0.3 }}
+                        className="group grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 border-b border-rule bg-gradient-to-r from-marker to-marker bg-no-repeat py-4 transition-[background-size] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [background-size:0%_100%] hover:[background-size:100%_100%] sm:grid-cols-[6rem_1fr_auto_7rem]"
+                    >
+                        <span className="mono pl-2 text-xs uppercase text-mute group-hover:text-ink">{shortDate(t.date)}</span>
 
-              {/* UPDATE BUTTON */}
-              <UpdateTransaction id={t.id} type={t.type} setIsModalOpen={setIsModalOpen} setSelectedId={setSelectedId} setTransactionType={setTransactionType}/>
+                        <div className="min-w-0">
+                            <p className="truncate font-display text-xl font-bold tracking-tight">{t.description}</p>
+                            <p className="label mt-0.5 group-hover:!text-ink/70">{t.type === 'income' ? 'Income' : 'Expense'}</p>
+                        </div>
 
-              {/* DELETE BUTTON */}
-              <DeleteTransaction id={t.id} type={t.type}/>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+                        <span className={`mono pr-2 text-right text-base font-semibold ${t.type === 'income' ? 'text-income' : 'text-expense'}`}>
+                            {t.type === 'income' ? '+' : '−'}
+                            {formatCurrency(t.amount)}
+                        </span>
+
+                        <div className="col-span-3 mt-2 flex items-center justify-end gap-5 pr-2 sm:col-span-1 sm:mt-0 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+                            <UpdateTransaction
+                                onEdit={() =>
+                                    onEdit({
+                                        id: t.id,
+                                        type: t.type,
+                                        label: t.description,
+                                        amount: t.amount,
+                                        date: t.date,
+                                    })
+                                }
+                            />
+                            <DeleteTransaction id={t.id} type={t.type} />
+                        </div>
+                    </motion.li>
+                ))}
+            </AnimatePresence>
+        </ul>
+    );
 }
 
 export default TransactionList;

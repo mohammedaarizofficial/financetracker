@@ -1,31 +1,38 @@
-import DashboardChart from "../../components/DashboardChart";
-import {  useContext } from "react";
-import { FinanceContext } from "../context/FinanceContext";
-import ExpenseByCategoryChart from "../../components/ExpenseByCategoryChart";
-import { useSidebar } from "../context/SidebarContext";
+import { useContext } from 'react';
+import DashboardChart from '../../components/DashboardChart';
+import CategoryBars from '../../components/CategoryBars';
+import Loader from '../../components/Loader';
+import Reveal from '../../components/Reveal';
+import SectionHead from '../../components/SectionHead';
+import { FinanceContext } from '../context/FinanceContext';
 
-
-function Charts(){
+function Charts() {
     const finance = useContext(FinanceContext);
-    const income = finance?.incomes??[];
-    const expense = finance?.expenses??[];
-    const totalIncome = income.reduce((sum, income)=>sum+income.amount,0);
-    const totalExpense = expense.reduce((sum, expense)=>sum+expense.amount,0);
-    console.log(totalExpense, totalIncome);
-    const { isCollapsed } = useSidebar();
-    return(
+
+    if (finance?.loading) {
+        return <Loader />;
+    }
+
+    return (
         <>
-        <div className={`min-h-screen bg-zinc-950 p-8 transition-all duration-300 ${isCollapsed ? 'ml-20' : 'ml-64'}`}>
-            <div className="max-w-7xl mx-auto">
-                <h1 className="text-3xl font-bold text-white mb-8 tracking-tight font-futuristic">Charts & Analytics</h1>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <header>
+                <p className="label">Analytics</p>
+                <h1 className="mt-3 text-[clamp(3rem,9vw,7.5rem)] font-extrabold leading-[0.9]">How it moves.</h1>
+            </header>
+
+            <Reveal className="mt-16">
+                <SectionHead index="01" title="Income against expense" aside="Running totals" />
+                <div className="border-y border-rule py-4">
                     <DashboardChart />
-                    <ExpenseByCategoryChart />
                 </div>
-            </div>
-        </div>
+            </Reveal>
+
+            <Reveal className="mt-20 max-w-3xl">
+                <SectionHead index="02" title="Where it went" aside="By category" />
+                <CategoryBars />
+            </Reveal>
         </>
-    )
+    );
 }
 
 export default Charts;

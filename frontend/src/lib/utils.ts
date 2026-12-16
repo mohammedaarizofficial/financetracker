@@ -29,3 +29,22 @@ export function formatIndianNumber(amount: number): string {
 export function formatCurrency(amount: number): string {
   return `₹${formatIndianNumber(amount)}`;
 }
+
+export function formatDate(value: Date | string): string {
+  return new Date(value).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function toDateInput(value: Date | string): string {
+  return new Date(value).toISOString().slice(0, 10);
+}
+
+export function greeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}

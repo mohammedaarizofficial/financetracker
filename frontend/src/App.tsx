@@ -1,9 +1,9 @@
-import './App.css'
 import Login from '../src/pages/Login.tsx';
 import {Routes, Route} from 'react-router-dom';
 import Dashboard from './pages/Dashboard.tsx';
 import { useState } from 'react';
 import ProtectedRoute from '../components/ProtectedRoute.tsx';
+import AppShell from '../components/AppShell.tsx';
 import Expenses from './pages/Expenses.tsx';
 import Charts from './pages/Charts.tsx';
 
@@ -16,20 +16,14 @@ function App() {
     <>
       <Routes>
         <Route path='/' element={<Login Username={username} Password={password} setUsername={setUsername} setPassword={setPassword} />} />
-        <Route path='/dashboard' element={
+        <Route element={
           <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>} />
-          <Route path='/expenses' element={
-            <ProtectedRoute>
-              <Expenses />
-            </ProtectedRoute>
-          } />
-          <Route path='/charts' element={
-            <ProtectedRoute>
-              <Charts />
-            </ProtectedRoute>
-          } />
+            <AppShell />
+          </ProtectedRoute>}>
+          <Route path='/dashboard' element={<Dashboard />} />
+          <Route path='/expenses' element={<Expenses />} />
+          <Route path='/charts' element={<Charts />} />
+        </Route>
       </Routes>
     </>
   )
